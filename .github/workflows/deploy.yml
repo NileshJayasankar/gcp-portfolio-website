@@ -26,6 +26,22 @@ jobs:
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
           project_id: ${{ vars.GCP_PROJECT_ID }}
 
+        
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Deploy website to Cloud Storage
+        run: |
+          gcloud storage rsync ./ gs://nilesh-gcp-portfolio-2026 \
+            --recursive \
+            --exclude='(^|/)\.git(/|$)|(^|/)\.github(/|$)'
+
+
+      - name: Verify GCP variables
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
         run: |
           if [ -z "$WIF_PROVIDER" ]; then
             echo "::error::GCP_WIF_PROVIDER is empty"
@@ -42,15 +58,6 @@ jobs:
             exit 1
           fi
 
-          echo "All three GCP variables are available."  
-
-      - name: Set up Google Cloud SDK
-        uses: google-github-actions/setup-gcloud@v3
-
-      - name: Deploy website to Cloud Storage
-        run: |
-          gcloud storage rsync ./ gs://nilesh-gcp-portfolio-2026 \
-            --recursive \
-            --exclude='(^|/)\.git(/|$)|(^|/)\.github(/|$)'
+          echo "All three GCP variables are available."      
 
             
