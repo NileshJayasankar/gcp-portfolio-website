@@ -26,6 +26,24 @@ jobs:
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
           project_id: ${{ vars.GCP_PROJECT_ID }}
 
+        run: |
+          if [ -z "$WIF_PROVIDER" ]; then
+            echo "::error::GCP_WIF_PROVIDER is empty"
+            exit 1
+          fi
+
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::GCP_SERVICE_ACCOUNT is empty"
+            exit 1
+          fi
+
+          if [ -z "$PROJECT_ID" ]; then
+            echo "::error::GCP_PROJECT_ID is empty"
+            exit 1
+          fi
+
+          echo "All three GCP variables are available."  
+
       - name: Set up Google Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
@@ -34,3 +52,5 @@ jobs:
           gcloud storage rsync ./ gs://nilesh-gcp-portfolio-2026 \
             --recursive \
             --exclude='(^|/)\.git(/|$)|(^|/)\.github(/|$)'
+
+            
